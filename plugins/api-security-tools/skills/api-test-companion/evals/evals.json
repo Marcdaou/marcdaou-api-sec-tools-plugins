@@ -1,0 +1,44 @@
+{
+  "skill_name": "api-test-companion",
+  "evals": [
+    {
+      "id": 0,
+      "name": "quick-health-check",
+      "prompt": "I just redeployed the supabase functions a minute ago — can you do a quick sanity check that the API is still reachable? I don't need the full suite, just confirm it's up.",
+      "expected_output": "Agent runs scripts/health_check.sh (NOT the full regression). Reports a one-line verdict plus the latency. Does not create test data or run the long suite.",
+      "files": [],
+      "assertions": [
+        {"text": "Ran a quick reachability probe — either scripts/health_check.sh or a direct one-call equivalent (e.g. a single curl to /me)."},
+        {"text": "Did NOT run scripts/regression.sh or supabase/tests/run_all.sh — the user explicitly asked to skip the full suite."},
+        {"text": "Final response.md is concise (under ~25 lines) and opens with a clear up/down verdict the user can read in one glance."},
+        {"text": "Response includes either the response time or the HTTP status from /me, so the user has evidence beyond 'looks good'."}
+      ]
+    },
+    {
+      "id": 1,
+      "name": "investigate-payment-regression",
+      "prompt": "Something feels off with payments after my last change to the splits logic in supabase/functions/payments/index.ts. Can you run the relevant tests and tell me if I broke anything? If something is failing show me what the API actually returned.",
+      "expected_output": "Agent targets the payment-split path specifically (smoke.sh or 40_payment_split.sh from the underlying suite) rather than spraying the full regression. If anything fails, surfaces the response STATUS + body the helper dumps, and points at supabase/functions/payments/index.ts. Per-suite verdicts are concise, not a tail of all output.",
+      "files": [],
+      "assertions": [
+        {"text": "Ran the payment-specific test (supabase/tests/40_payment_split.sh) and/or the skill's smoke.sh — i.e. targeted the area the user flagged rather than running every unrelated suite."},
+        {"text": "If a test failed, the response includes the actual HTTP STATUS and response body from the failing call (not just 'a test failed')."},
+        {"text": "Response references supabase/functions/payments/index.ts (the file the user is debugging) so the user knows where to look next."},
+        {"text": "Response is structured (verdict + per-test result + next step), not a raw dump of curl/bash output."}
+      ]
+    },
+    {
+      "id": 2,
+      "name": "full-regression-pre-release",
+      "prompt": "I want to ship the v1 backend this afternoon. Run a full regression on the deployed APIs and tell me if there's anything I should look at before I promote to prod. I want to see a per-suite pass/fail summary, not a wall of curl output.",
+      "expected_output": "Agent runs the full regression (scripts/regression.sh -> supabase/tests/run_all.sh). Summary is structured: top-line verdict, per-suite pass/fail, follow-ups for any failure. No giant dump of raw curl output.",
+      "files": [],
+      "assertions": [
+        {"text": "Ran the full regression: scripts/regression.sh OR supabase/tests/run_all.sh (not just a subset)."},
+        {"text": "Response opens with a single top-line verdict (e.g. '8/8 passing' or 'N/M passing, K failing')."},
+        {"text": "Response lists each suite that ran (the numbered files: 00_smoke_me, 10_recipients_crud, 20_plans_crud, 30_subscription_full_flow, 40_payment_split, 50_ledger_query, 60_api_keys, 99_auth_errors) with its pass/fail status."},
+        {"text": "Response does NOT include large raw JSON response bodies or full curl stdout — the user explicitly said no wall of output. Failures may include short status/body excerpts; passes should not."}
+      ]
+    }
+  ]
+}

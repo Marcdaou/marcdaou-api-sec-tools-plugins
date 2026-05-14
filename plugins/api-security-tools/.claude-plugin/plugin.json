@@ -1,0 +1,10 @@
+{
+  "name": "api-security-tools",
+  "version": "0.1.0",
+  "description": "API testing companion and parallel-subagent security audit for the Supabase Edge Functions in this project.",
+  "author": {
+    "name": "Marcdaou"
+  },
+  "commands": "./commands",
+  "skills": "./skills"
+}

@@ -1,0 +1,17 @@
+{
+  "name": "marcdaou-api-sec-tools",
+  "owner": {
+    "name": "Marcdaou",
+    "url": "https://github.com/Marcdaou"
+  },
+  "plugins": [
+    {
+      "name": "api-security-tools",
+      "source": "./plugins/api-security-tools",
+      "description": "API testing companion + parallel-subagent security audit for Supabase Edge Function backends.",
+      "version": "0.1.0",
+      "category": "testing",
+      "tags": ["supabase", "security", "testing", "owasp", "audit"]
+    }
+  ]
+}
